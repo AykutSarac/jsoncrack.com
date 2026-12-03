@@ -1,5 +1,5 @@
 import React from "react";
-import { isColorFormat } from "../utils/colorFormat";
+import { isColorFormat } from "../utils/colorFormat.js";
 import styles from "./TextRenderer.module.css";
 
 const URL_PATTERN =

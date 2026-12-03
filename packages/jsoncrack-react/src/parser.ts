@@ -1,6 +1,6 @@
 import { getNodePath, parseTree, type Node, type ParseError } from "jsonc-parser";
-import type { EdgeData, GraphData, NodeData, NodeRow } from "./types";
-import { calculateNodeSize, type NodeTextRow } from "./utils/calculateNodeSize";
+import type { EdgeData, GraphData, NodeData, NodeRow } from "./types.js";
+import { calculateNodeSize, type NodeTextRow } from "./utils/calculateNodeSize.js";
 
 export interface ParseGraphResult extends GraphData {
   errors: ParseError[];

@@ -1,8 +1,8 @@
 import React from "react";
-import type { NodeData } from "../types";
+import type { NodeData } from "../types.js";
 import styles from "./Node.module.css";
-import { TextRenderer } from "./TextRenderer";
-import { getTextColor } from "./nodeStyles";
+import { TextRenderer } from "./TextRenderer.js";
+import { getTextColor } from "./nodeStyles.js";
 
 type TextNodeProps = {
   node: NodeData;
