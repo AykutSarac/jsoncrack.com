@@ -1,9 +1,9 @@
 import React from "react";
 import type { NodeProps } from "reaflow";
 import { Node } from "reaflow";
-import type { NodeData } from "../types";
-import { ObjectNode } from "./ObjectNode";
-import { TextNode } from "./TextNode";
+import type { NodeData } from "../types.js";
+import { ObjectNode } from "./ObjectNode.js";
+import { TextNode } from "./TextNode.js";
 
 type CustomNodeProps = NodeProps<NodeData> & {
   onNodeClick?: (node: NodeData) => void;

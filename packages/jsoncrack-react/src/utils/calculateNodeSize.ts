@@ -1,4 +1,4 @@
-import { isColorFormat } from "./colorFormat";
+import { isColorFormat } from "./colorFormat.js";
 
 const NODE_DIMENSIONS = {
   ROW_HEIGHT: 30,

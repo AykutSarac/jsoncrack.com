@@ -31,12 +31,12 @@ import {
   setViewPortZoom,
   toJsonText,
   type JsonInput,
-} from "./canvasHelpers";
-import { CollapseContext, isNodeHidden, prunePaths } from "./components/CollapseContext";
-import { Controls } from "./components/Controls";
-import { CustomEdge } from "./components/CustomEdge";
-import { CustomNode } from "./components/CustomNode";
-import type { CanvasThemeMode, GraphData, LayoutDirection, NodeData } from "./types";
+} from "./canvasHelpers.js";
+import { CollapseContext, isNodeHidden, prunePaths } from "./components/CollapseContext.js";
+import { Controls } from "./components/Controls.js";
+import { CustomEdge } from "./components/CustomEdge.js";
+import { CustomNode } from "./components/CustomNode.js";
+import type { CanvasThemeMode, GraphData, LayoutDirection, NodeData } from "./types.js";
 
 const layoutOptions = {
   "elk.layered.compaction.postCompaction.strategy": "EDGE_LENGTH",

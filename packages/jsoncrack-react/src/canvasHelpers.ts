@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
 import type { ViewPort } from "react-zoomable-ui";
 import styles from "./JSONCrackStyles.module.css";
-import { parseGraph } from "./parser";
-import { themes } from "./theme";
-import type { CanvasThemeMode, GraphData } from "./types";
+import { parseGraph } from "./parser.js";
+import { themes } from "./theme.js";
+import type { CanvasThemeMode, GraphData } from "./types.js";
 
 export type JsonInput = string | object;
 
