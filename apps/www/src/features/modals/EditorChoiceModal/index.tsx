@@ -1,198 +1,120 @@
 import React, { useEffect, useState } from "react";
 import { Modal } from "@mantine/core";
 import styled from "styled-components";
-import { LuArrowRight, LuCirclePlay, LuLayers, LuLink } from "react-icons/lu";
-import { getToDiagramEditorUrl, openInToDiagram } from "../../../lib/utils/todiagramHandoff";
-import useFile from "../../../store/useFile";
+import { LuArrowRight } from "react-icons/lu";
+import {
+  TODIAGRAM_ORIGIN,
+  trackToDiagramOffer,
+  trackToDiagramOpen,
+} from "../../../lib/utils/todiagramHandoff";
 
 const SESSION_KEY = "editor_choice_shown";
-const HERO_IMAGE = "/assets/todiagram-canvas.webp";
-const LOGO = "https://todiagram.com/logo.svg";
+const OPEN_URL = `${TODIAGRAM_ORIGIN}/editor?utm_source=jsoncrack&utm_medium=promotion_modal`;
+const TODIAGRAM_LOGO = "https://todiagram.com/logo.svg";
 
-const StyledHero = styled.div`
-  position: relative;
-  height: 330px;
-  overflow: hidden;
-  background: #0c0c0f;
-
-  /* Brand line along the top edge */
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 3px;
-    background: linear-gradient(90deg, #ff66c4, #ffde59);
-    z-index: 2;
-  }
-
-  /* Fades the screenshot into the modal */
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(12, 12, 15, 0) 52%, #0c0c0f 100%);
-  }
-
-  @media only screen and (max-width: 720px) {
-    height: 200px;
-  }
-`;
-
-const StyledHeroImage = styled.img`
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 38%;
-`;
-
-const StyledBrand = styled.div`
-  position: absolute;
-  left: 24px;
-  top: 22px;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 14px 0 10px;
-  border-radius: 18px;
-  background: rgba(12, 12, 15, 0.82);
-  border: 1px solid #34343c;
-  color: #ffffff;
-  font-size: 15px;
-  font-weight: 800;
-`;
-
-const StyledBody = styled.div`
-  position: relative;
+const StyledCard = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
-  margin-top: -26px;
-  padding: 0 48px 32px;
+  padding: 36px 32px 24px;
   text-align: center;
-  color: #dedee4;
+  color: #1f1f23;
+  outline: none;
 
-  @media only screen and (max-width: 720px) {
-    padding: 0 20px 24px;
+  @media only screen and (max-width: 480px) {
+    padding: 28px 20px 20px;
   }
+`;
+
+const StyledEyebrow = styled.p`
+  margin: 14px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: #6b6b76;
 `;
 
 const StyledTitle = styled.h2`
-  margin: 0;
-  font-size: 42px;
-  line-height: 1.08;
+  margin: 6px 0 0;
+  font-size: 26px;
+  line-height: 1.2;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: #ffffff;
-
-  span {
-    background: linear-gradient(90deg, #ff66c4 0%, #ffb45c 55%, #ffde59 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  @media only screen and (max-width: 720px) {
-    font-size: 28px;
-  }
+  color: #111114;
 `;
 
 const StyledText = styled.p`
-  margin: 12px auto 0;
-  max-width: 560px;
-  font-size: 16px;
+  margin: 10px 0 0;
+  max-width: 340px;
+  font-size: 15px;
   line-height: 1.5;
-  color: #b3b3bd;
-`;
-
-const StyledChips = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-`;
-
-const StyledChip = styled.span`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 18px;
-  background: #15151a;
-  border: 1px solid #2e2e36;
-  font-size: 13.5px;
-`;
-
-const StyledActions = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+  color: #55555f;
 `;
 
 const StyledOpenLink = styled.a`
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 54px;
-  padding: 0 26px;
-  border-radius: 14px;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 48px;
+  margin-top: 24px;
+  border-radius: 12px;
   background: linear-gradient(135deg, #ff75b7, #fed761);
-  box-shadow:
-    inset 0 -3px 0 rgba(0, 0, 0, 0.14),
-    0 12px 30px rgba(255, 117, 183, 0.25);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12);
   color: #17171a;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   text-decoration: none;
   transition: filter 0.15s ease;
 
   &:hover {
-    filter: brightness(1.06);
+    filter: brightness(1.05);
   }
 
   &:focus-visible {
-    outline: 2px solid #ffffff;
+    outline: 2px solid #ff75b7;
     outline-offset: 2px;
   }
 `;
 
 const StyledStayButton = styled.button`
-  height: 54px;
-  padding: 0 22px;
-  border: 1px solid #2e2e36;
-  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 40px;
+  margin-top: 6px;
+  border: none;
+  border-radius: 10px;
   background: transparent;
-  color: #c9c9d1;
+  color: #6b6b76;
   font: inherit;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
 
   &:hover {
-    background: #15151a;
+    color: #111114;
+    background: #f2f2f5;
   }
 
   &:focus-visible {
-    outline: 2px solid #ffffff;
+    outline: 2px solid #ff75b7;
     outline-offset: 2px;
   }
 `;
 
 const StyledPrivacyLink = styled.a`
-  font-size: 12px;
-  color: #a0a0aa;
+  margin-top: 14px;
+  font-size: 11px;
+  color: #9a9aa4;
   text-decoration: underline;
 
   &:hover {
-    color: #ffffff;
+    color: #55555f;
   }
 `;
 
@@ -215,12 +137,11 @@ const rememberDismissed = () => {
 
 export const EditorChoiceModal = () => {
   const [opened, setOpened] = useState(false);
-  const format = useFile(state => state.format);
-  const openUrl = getToDiagramEditorUrl({ medium: "promotion_modal", format });
 
   useEffect(() => {
     if (process.env.NEXT_PUBLIC_DISABLE_EXTERNAL_MODE !== "true" && !wasDismissed()) {
       setOpened(true);
+      trackToDiagramOffer("promotion_modal");
     }
   }, []);
 
@@ -230,15 +151,9 @@ export const EditorChoiceModal = () => {
     rememberDismissed();
   };
 
-  const handleOpen = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    const handedOff = openInToDiagram({
-      url: openUrl,
-      content: useFile.getState().getContents(),
-      format,
-    });
-
-    // Popup blocked: let the anchor navigate normally.
-    if (handedOff) event.preventDefault();
+  // A plain link: ToDiagram opens as it does for anyone, without this page's data.
+  const handleOpen = () => {
+    trackToDiagramOpen("promotion_modal");
     handleDismiss();
   };
 
@@ -249,67 +164,39 @@ export const EditorChoiceModal = () => {
       opened={opened}
       onClose={handleDismiss}
       centered
-      size={960}
-      radius={22}
+      size={420}
+      radius={20}
       padding={0}
       withCloseButton={false}
-      overlayProps={{ color: "#08080a", backgroundOpacity: 0.8, blur: 2 }}
+      overlayProps={{ color: "#000000", backgroundOpacity: 0.55, blur: 2 }}
       styles={{
-        content: { background: "#0c0c0f", border: "1px solid #2a2a31" },
+        content: { background: "#ffffff", boxShadow: "0 24px 60px rgba(0, 0, 0, 0.35)" },
         body: { padding: 0 },
       }}
     >
-      <StyledHero>
-        <StyledHeroImage
-          src={HERO_IMAGE}
-          alt="An order file drawn as a colour-coded diagram on ToDiagram's canvas"
-        />
-        <StyledBrand>
-          <img src={LOGO} alt="" width={20} height={20} />
-          ToDiagram
-        </StyledBrand>
-      </StyledHero>
-      <StyledBody>
-        <div>
-          <StyledTitle>
-            Your file, on a <span>better canvas.</span>
-          </StyledTitle>
-          <StyledText>
-            ToDiagram is the new editor from the JSON Crack team. Free, no account, and your file
-            comes with you.
-          </StyledText>
-        </div>
-        <StyledChips>
-          <StyledChip>
-            <LuLink size={15} color="#ff8fcb" aria-hidden />
-            Share with a link
-          </StyledChip>
-          <StyledChip>
-            <LuCirclePlay size={15} color="#ffb45c" aria-hidden />
-            SVG and animated MP4 export
-          </StyledChip>
-          <StyledChip>
-            <LuLayers size={15} color="#ffde59" aria-hidden />
-            Mermaid and custom diagrams
-          </StyledChip>
-        </StyledChips>
-        <StyledActions>
-          <StyledOpenLink href={openUrl} target="_blank" onClick={handleOpen} data-autofocus>
-            Open my file in ToDiagram
-            <LuArrowRight size={18} strokeWidth={2.6} aria-hidden />
-          </StyledOpenLink>
-          <StyledStayButton type="button" onClick={handleDismiss}>
-            Stay in JSON Crack
-          </StyledStayButton>
-        </StyledActions>
+      {/* Focus lands on the card, not the button, so nothing shows a ring on open. */}
+      <StyledCard tabIndex={-1} data-autofocus>
+        <img src={TODIAGRAM_LOGO} alt="" width={44} height={44} />
+        <StyledEyebrow>From the makers of JSON Crack</StyledEyebrow>
+        <StyledTitle>Meet ToDiagram</StyledTitle>
+        <StyledText>
+          Turn JSON, YAML, CSV and XML into clear diagrams you can edit, search and export.
+        </StyledText>
+        <StyledOpenLink href={OPEN_URL} target="_blank" rel="noopener" onClick={handleOpen}>
+          Open ToDiagram
+          <LuArrowRight size={17} strokeWidth={2.6} aria-hidden />
+        </StyledOpenLink>
+        <StyledStayButton type="button" onClick={handleDismiss}>
+          Continue with JSON Crack
+        </StyledStayButton>
         <StyledPrivacyLink
           href="https://todiagram.com/legal/privacy?utm_source=jsoncrack&utm_medium=promotion_modal"
           target="_blank"
           rel="noopener noreferrer"
         >
-          ToDiagram Privacy Policy
+          Privacy Policy
         </StyledPrivacyLink>
-      </StyledBody>
+      </StyledCard>
     </Modal>
   );
 };
