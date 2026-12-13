@@ -1,8 +1,12 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Anchor, Badge, Button, Image, List, Overlay, Stack, Text, ThemeIcon } from "@mantine/core";
 import styled, { keyframes } from "styled-components";
 import { LuCheck } from "react-icons/lu";
-import { getToDiagramEditorUrl, openInToDiagram } from "../../../../lib/utils/todiagramHandoff";
+import {
+  getToDiagramEditorUrl,
+  openInToDiagram,
+  trackToDiagramOffer,
+} from "../../../../lib/utils/todiagramHandoff";
 import useConfig from "../../../../store/useConfig";
 import useFile from "../../../../store/useFile";
 
@@ -104,6 +108,8 @@ export const NotSupported = () => {
   const format = useFile(state => state.format);
 
   const continueUrl = getToDiagramEditorUrl({ medium: "data_limit", format });
+
+  useEffect(() => trackToDiagramOffer("data_limit"), []);
 
   const handleContinue = (event: React.MouseEvent<HTMLAnchorElement>) => {
     const opened = openInToDiagram({
