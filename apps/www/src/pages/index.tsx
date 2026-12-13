@@ -31,12 +31,27 @@ export default HomePage;
 
 export const getStaticProps = (async () => {
   try {
-    const res = await fetch("https://api.github.com/repos/AykutSarac/jsoncrack.com");
+    const token = process.env.GITHUB_TOKEN;
+    const res = await fetch(
+      "https://api.github.com/repos/AykutSarac/jsoncrack.com/stargazers/count",
+      {
+        headers: {
+          Accept: "application/vnd.github+json",
+          ...(token && { Authorization: `Bearer ${token}` }),
+        },
+      }
+    );
+
+    if (!res.ok) {
+      console.warn(`GitHub star count fetch failed: ${res.status} ${await res.text()}`);
+      return { props: { stars: 0 } };
+    }
+
     const data = await res.json();
 
     return {
       props: {
-        stars: data?.stargazers_count || 0,
+        stars: data?.count || 0,
       },
     };
   } catch {

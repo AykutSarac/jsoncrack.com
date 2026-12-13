@@ -3,6 +3,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "passThroughEnv": ["GITHUB_TOKEN"],
       "outputs": [
         ".next/**",
         "!.next/cache/**",
