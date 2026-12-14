@@ -1,4 +1,4 @@
-import type { CanvasThemeMode } from "./types";
+import type { CanvasThemeMode } from "./types.js";
 
 export interface JSONCrackTheme {
   NODE_COLORS: {

@@ -1,7 +1,7 @@
-export { JSONCrack } from "./JSONCrackComponent";
-export { parseGraph } from "./parser";
-export type { JSONCrackProps, JSONCrackRef } from "./JSONCrackComponent";
-export type { ParseGraphResult } from "./parser";
+export { JSONCrack } from "./JSONCrackComponent.js";
+export { parseGraph } from "./parser.js";
+export type { JSONCrackProps, JSONCrackRef } from "./JSONCrackComponent.js";
+export type { ParseGraphResult } from "./parser.js";
 export type {
   CanvasThemeMode,
   EdgeData,
@@ -9,4 +9,4 @@ export type {
   LayoutDirection,
   NodeData,
   NodeRow,
-} from "./types";
+} from "./types.js";

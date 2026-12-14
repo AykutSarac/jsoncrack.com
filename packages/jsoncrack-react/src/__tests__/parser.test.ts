@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseGraph } from "../parser";
+import { parseGraph } from "../parser.js";
 
 describe("parseGraph", () => {
   it("returns empty graph for empty string", () => {

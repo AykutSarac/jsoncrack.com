@@ -1,10 +1,10 @@
 import React from "react";
 import type { JSONPath } from "jsonc-parser";
-import type { NodeData } from "../types";
-import { isPathCollapsed, useCollapseContext } from "./CollapseContext";
+import type { NodeData } from "../types.js";
+import { isPathCollapsed, useCollapseContext } from "./CollapseContext.js";
 import styles from "./Node.module.css";
-import { TextRenderer } from "./TextRenderer";
-import { getTextColor } from "./nodeStyles";
+import { TextRenderer } from "./TextRenderer.js";
+import { getTextColor } from "./nodeStyles.js";
 
 type ObjectNodeProps = {
   node: NodeData;

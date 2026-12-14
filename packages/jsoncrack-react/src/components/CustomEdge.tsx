@@ -2,7 +2,7 @@ import React from "react";
 import type { ViewPort } from "react-zoomable-ui";
 import type { EdgeProps } from "reaflow";
 import { Edge } from "reaflow";
-import type { EdgeData } from "../types";
+import type { EdgeData } from "../types.js";
 
 type QueryRoot = {
   querySelector: (selector: string) => Element | null;

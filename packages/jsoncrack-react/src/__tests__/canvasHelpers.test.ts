@@ -6,7 +6,7 @@ import {
   getShiftWheelHorizontalPanDelta,
   parseJsonGraph,
   toJsonText,
-} from "../canvasHelpers";
+} from "../canvasHelpers.js";
 
 describe("toJsonText", () => {
   it("returns strings as-is without re-stringifying", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isNodeHidden, pathKey, prunePaths } from "../components/CollapseContext";
+import { isNodeHidden, pathKey, prunePaths } from "../components/CollapseContext.js";
 
 describe("pathKey", () => {
   it("serializes a JSONPath to a stable JSON string", () => {
