@@ -91,7 +91,6 @@ Here is what you need to be able to run JSON Crack.
 - Node.js (Version: >=24.x)
 - pnpm (Version: >=10)
 
-
 ## Development
 
 ### Setup
