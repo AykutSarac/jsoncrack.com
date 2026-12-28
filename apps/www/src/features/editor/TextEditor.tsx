@@ -2,8 +2,10 @@ import React, { useCallback } from "react";
 import { LoadingOverlay } from "@mantine/core";
 import styled from "styled-components";
 import Editor, { type EditorProps, loader, type OnMount, useMonaco } from "@monaco-editor/react";
+import { editorErrorFromMarker } from "../../lib/utils/editorError";
 import useConfig from "../../store/useConfig";
 import useFile from "../../store/useFile";
+import useMonacoEditor from "../../store/useMonacoEditor";
 
 loader.config({
   paths: {
@@ -24,7 +26,8 @@ const TextEditor = () => {
   const monaco = useMonaco();
   const contents = useFile(state => state.contents);
   const setContents = useFile(state => state.setContents);
-  const setError = useFile(state => state.setError);
+  const setEditorError = useFile(state => state.setEditorError);
+  const setMonacoEditor = useMonacoEditor(state => state.setEditor);
   const jsonSchema = useFile(state => state.jsonSchema);
   const getHasChanges = useFile(state => state.getHasChanges);
   const theme = useConfig(state => (state.darkmodeEnabled ? "vs-dark" : "light"));
@@ -69,11 +72,16 @@ const TextEditor = () => {
     };
   }, [getHasChanges]);
 
-  const handleMount: OnMount = useCallback(editor => {
-    editor.onDidPaste(() => {
-      editor.getAction("editor.action.formatDocument")?.run();
-    });
-  }, []);
+  const handleMount: OnMount = useCallback(
+    editor => {
+      setMonacoEditor(editor);
+      editor.onDidDispose(() => setMonacoEditor(null));
+      editor.onDidPaste(() => {
+        editor.getAction("editor.action.formatDocument")?.run();
+      });
+    },
+    [setMonacoEditor]
+  );
 
   return (
     <StyledEditorWrapper>
@@ -85,7 +93,7 @@ const TextEditor = () => {
           value={contents}
           options={editorOptions}
           onMount={handleMount}
-          onValidate={errors => setError(errors[0]?.message || "")}
+          onValidate={errors => setEditorError(errors[0] ? editorErrorFromMarker(errors[0]) : null)}
           onChange={contents => setContents({ contents, skipUpdate: true })}
           loading={<LoadingOverlay visible />}
         />

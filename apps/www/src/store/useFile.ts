@@ -1,9 +1,11 @@
-import debounce from "lodash.debounce";
 import { event as gaEvent } from "nextjs-google-analytics";
 import { toast } from "react-hot-toast";
 import { create } from "zustand";
 import exampleJson from "../data/example.json";
 import { FileFormat } from "../enums/file.enum";
+import type { EditorError } from "../lib/utils/editorError";
+import { editorErrorFromThrown } from "../lib/utils/editorError";
+import { cancelPendingGraphJsonUpdate, scheduleGraphJsonUpdate } from "../lib/utils/graphJsonSync";
 import { isIframe } from "../lib/utils/helpers";
 import { contentToJson, jsonToContent } from "../lib/utils/jsonAdapter";
 import useConfig from "./useConfig";
@@ -24,7 +26,7 @@ interface JsonActions {
   getContents: () => string;
   getFormat: () => FileFormat;
   getHasChanges: () => boolean;
-  setError: (error: string | null) => void;
+  setEditorError: (editorError: EditorError | null) => void;
   setHasChanges: (hasChanges: boolean) => void;
   setContents: (data: SetContents) => void;
   fetchUrl: (url: string) => void;
@@ -51,7 +53,7 @@ const initialStates = {
   fileData: null as File | null,
   format: FileFormat.JSON,
   contents: defaultJson,
-  error: null as any,
+  editorError: null as EditorError | null,
   hasChanges: false,
   jsonSchema: null as object | null,
 };
@@ -63,10 +65,6 @@ const isURL = (value: string) => {
     value
   );
 };
-
-const debouncedUpdateJson = debounce((value: unknown) => {
-  useJson.getState().setJson(JSON.stringify(value, null, 2));
-}, 400);
 
 const useFile = create<FileStates & JsonActions>()((set, get) => ({
   ...initialStates,
@@ -101,13 +99,14 @@ const useFile = create<FileStates & JsonActions>()((set, get) => ({
     try {
       set({
         ...(contents && { contents }),
-        error: null,
         hasChanges,
         format: format ?? get().format,
       });
 
       const isFetchURL = window.location.href.includes("?");
       const json = await contentToJson(get().contents, get().format);
+
+      set({ editorError: null });
 
       if (!useConfig.getState().liveTransformEnabled && skipUpdate) return;
 
@@ -117,14 +116,14 @@ const useFile = create<FileStates & JsonActions>()((set, get) => ({
         set({ hasChanges: true });
       }
 
-      debouncedUpdateJson(json);
-    } catch (error: any) {
-      if (error?.mark?.snippet) return set({ error: error.mark.snippet });
-      if (error?.message) set({ error: error.message });
+      scheduleGraphJsonUpdate(json);
+    } catch (error: unknown) {
+      cancelPendingGraphJsonUpdate();
+      set({ editorError: editorErrorFromThrown(error) });
       useJson.setState({ loading: false });
     }
   },
-  setError: error => set({ error }),
+  setEditorError: editorError => set({ editorError }),
   setHasChanges: hasChanges => set({ hasChanges }),
   fetchUrl: async url => {
     try {

@@ -7,6 +7,7 @@ import { LuPanelLeftClose } from "react-icons/lu";
 import { LuChevronDown } from "react-icons/lu";
 import { VscCheck, VscError, VscRunAll, VscSync, VscSyncIgnored } from "react-icons/vsc";
 import { formats } from "../../enums/file.enum";
+import { editorErrorLabel } from "../../lib/utils/editorError";
 import useConfig from "../../store/useConfig";
 import useFile from "../../store/useFile";
 import useGraph from "./views/GraphView/stores/useGraph";
@@ -84,7 +85,7 @@ export const BottomBar = () => {
   const data = useFile(state => state.fileData);
   const toggleLiveTransform = useConfig(state => state.toggleLiveTransform);
   const liveTransformEnabled = useConfig(state => state.liveTransformEnabled);
-  const error = useFile(state => state.error);
+  const editorError = useFile(state => state.editorError);
   const setContents = useFile(state => state.setContents);
   const toggleFullscreen = useGraph(state => state.toggleFullscreen);
   const fullscreen = useGraph(state => state.fullscreen);
@@ -109,18 +110,18 @@ export const BottomBar = () => {
           </StyledBottomBarItem>
         </Tooltip>
         <StyledBottomBarItem>
-          {error ? (
+          {editorError ? (
             <Popover width="auto" shadow="md" position="top" withArrow>
               <Popover.Target>
                 <Flex align="center" gap={2}>
                   <VscError color="red" />
                   <Text c="red" fw={500} fz="xs">
-                    Invalid
+                    {editorErrorLabel(editorError)}
                   </Text>
                 </Flex>
               </Popover.Target>
               <Popover.Dropdown style={{ pointerEvents: "none" }}>
-                <Text size="xs">{error}</Text>
+                <Text size="xs">{editorError.message}</Text>
               </Popover.Dropdown>
             </Popover>
           ) : (
@@ -140,7 +141,7 @@ export const BottomBar = () => {
           <Text fz="xs">Live Transform</Text>
         </StyledBottomBarItem>
         {!liveTransformEnabled && (
-          <StyledBottomBarItem onClick={() => setContents({})} disabled={!!error}>
+          <StyledBottomBarItem onClick={() => setContents({})} disabled={!!editorError}>
             <VscRunAll />
             Click to Transform
           </StyledBottomBarItem>
